@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>SOS Flashlight</title>
+<style>
+  body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    margin-top:80px;
+    background:#111;
+    color:white;
+  }
+  button{
+    font-size:22px;
+    padding:15px 30px;
+    border:none;
+    border-radius:10px;
+    background:#ff4444;
+    color:white;
+    cursor:pointer;
+  }
+  button:hover{
+    background:#ff2222;
+  }
+</style>
+</head>
+<body>
+
+<h1>SOS Flashlight</h1>
+<p>Нажми кнопку чтобы включить сигнал SOS</p>
+
+<button onclick="startSOS()">SOS</button>
+
+<script>
+let track;
+
+async function initFlash(){
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: "environment" } }
+  });
+  track = stream.getVideoTracks()[0];
+}
+
+async function setTorch(state){
+  if(!track) return;
+  await track.applyConstraints({
+    advanced: [{ torch: state }]
+  });
+}
+
+function sleep(ms){
+  return new Promise(r => setTimeout(r, ms));
+}
+
+async function dot(){
+  await setTorch(true);
+  await sleep(200);
+  await setTorch(false);
+  await sleep(200);
+}
+
+async function dash(){
+  await setTorch(true);
+  await sleep(600);
+  await setTorch(false);
+  await sleep(200);
+}
+
+async function startSOS(){
+  if(!track) await initFlash();
+
+  // S ...
+  await dot(); await dot(); await dot();
+
+  await sleep(400);
+
+  // O ---
+  await dash(); await dash(); await dash();
+
+  await sleep(400);
+
+  // S ...
+  await dot(); await dot(); await dot();
+}
+</script>
+
+</body>
+</html>
